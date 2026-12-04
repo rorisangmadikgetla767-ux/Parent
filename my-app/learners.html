@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teachers Portal - Learners</title>
+    <link rel="stylesheet" href="/src/index.css" />
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div>
+                <img src="images/EduTech-logo.jpg.jpeg" alt="PARENT PLATFORM Logo" class="logo" width="120" height="auto" />
+                <h2>PARENT PLATFORM</h2>
+                <span>Teacher Management Portal</span>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="learners.html">Learners</a></li>
+                    <li><a href="marks.html">Marks</a></li>
+                    <li><a href="attendance.html">Attendance</a></li>
+                    <li><a href="assessment.html">Assessment</a></li>
+                    <li><a href="message.html">Messages</a></li>
+                    <li><a href="behaviour.html">Behaviour</a></li>
+                    <li><a href="contact.html">ContactUS</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <ul>
+                    <li><a href="profile.html">Profile</a></li>
+                    <li><a href="logout.html" class="logout-link">Logout</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+                <h2>Learners</h2>
+            </header>
+
+           <section class="learners-list">
+  
+  <div class="list-controls">
+    <input type="text" placeholder="Search learner by name or ID..." class="search-input" />
+    
+    <select class="class-filter">
+      <option value="all">All Classes</option>
+      <option value="10a">Grade 10A (34)</option>
+      <option value="10b">Grade 10B (30)</option>
+      <option value="11a">Grade 11A (28)</option>
+      <option value="11b">Grade 11B (28)</option>
+    </select>
+
+    <button class="btn-primary">+ Add Learner</button>
+  </div>
+
+  <!-- Learners Table -->
+  <div class="table-container">
+    <table class="learners-table">
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Learner Name</th>
+          <th>Class</th>
+          <th>Attendance</th>
+          <th>Avg. Mark</th>
+          <th>Parent Contact</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Student-1001</td>
+          <td>Lesedi</td>
+          <td>Grade 10A</td>
+          <td>96%</td>
+          <td>82%</td>
+          <td>082 555 0192</td>
+          <td>
+            <button class="btn-small">Message</button>
+          </td>
+        </tr>
+        <tr>
+          <td>Student-1002</td>
+          <td>kutlwano</td>
+          <td>Grade 10B</td>
+          <td>88%</td>
+          <td>64%</td>
+          <td>071 555 0148</td>
+          <td>
+            <button class="btn-small">Message</button>
+          </td>
+        </tr>
+        <tr>
+          <td>Student-1003</td>
+          <td>Rorisang</td>
+          <td>Grade 11A</td>
+          <td>92%</td>
+          <td>75%</td>
+          <td>083 555 0123</td>
+          <td>
+            <button class="btn-small">Message</button>
+          </td>
+        </tr>
+        <tr>
+          <td>Student-1004</td>
+          <td>Thabo</td>
+          <td>Grade 11B</td>
+          <td>85%</td>
+          <td>70%</td>
+          <td>072 555 0456</td>
+          <td>
+            <button class="btn-small">Message</button>
+          </td>
+      </tbody>
+    </table>
+  </div>
+</section>
+        </main>
+</body>
+</html>

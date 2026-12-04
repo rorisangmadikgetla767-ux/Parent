@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Teachers Portal - Contact Us</title>
+    <link rel="stylesheet" href="/src/index.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <aside class="sidebar">
+        <div>
+          <img
+            src="images/EduTech-logo.jpg.jpeg"
+            alt="PARENT PLATFORM Logo"
+            class="logo"
+            width="120"
+            height="auto"
+          />
+          <h2>PARENT PLATFORM</h2>
+          <span>Teacher Management Portal</span>
+        </div>
+        <nav class="sidebar-nav">
+          <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="learners.html">Learners</a></li>
+            <li><a href="marks.html">Marks</a></li>
+            <li><a href="attendance.html">Attendance</a></li>
+            <li><a href="assessment.html">Assessment</a></li>
+            <li><a href="message.html">Messages</a></li>
+            <li><a href="behaviour.html">Behaviour</a></li>
+            <li><a href="contact.html" class="active">ContactUS</a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-footer">
+          <ul>
+            <li><a href="profile.html">Profile</a></li>
+            <li><a href="logout.html" class="logout-link">Logout</a></li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="header">
+          <h2>Contact School Administration</h2>
+        </header>
+
+        <section class="dashboard-grid">
+          <!-- Welcome / Helpdesk Banner -->
+          <div class="card-welcome">
+            <h2>School Helpdesk &amp; Technical Support</h2>
+            <p class="subtitle">
+              Reach administration, academic heads, or portal IT support directly
+            </p>
+          </div>
+
+          <!-- Left Column: School & Support Details -->
+          <div class="stat-card">
+            <span class="stat-title">School Helpdesk Directory</span>
+
+            <ul class="subject-list">
+              <li>
+                <strong>Admin Reception:</strong> +27 (0)51 400 1234
+              </li>
+              <li>
+                <strong>IT &amp; Portal Support:</strong> support@parentplatform.edu.za
+              </li>
+              <li>
+                <strong>Academic Office:</strong> academics@parentplatform.edu.za
+              </li>
+              <li>
+                <strong>Office Hours:</strong> Mon – Fri: 07:30 – 16:00
+              </li>
+              <li>
+                <strong>Campus Address:</strong> Bloemfontein
+              </li>
+            </ul>
+          </div>
+
+          <!-- Right Column: Teacher Support / Inquiry Form -->
+          <div class="stat-card">
+            <span class="stat-title">Send an Inquiry or Support Request</span>
+
+            <div id="contactSuccess" class="alert-success">
+              Your message has been sent to the school administration team.
+            </div>
+
+            <form id="contactForm" class="contact-form">
+              <div class="form-group">
+                <label for="teacherName">Teacher Name</label>
+                <input
+                  type="text"
+                  id="teacherName"
+                  class="search-input"
+                  placeholder="e.g. Mr. L. Senye"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="department">Department / Recipient</label>
+                <select id="department" class="class-filter" required>
+                  <option value="School Administration">School Administration</option>
+                  <option value="IT & Portal Technical Support">IT &amp; Portal Technical Support</option>
+                  <option value="Head of Department (Academics)">Head of Department (Academics)</option>
+                  <option value="Learner Discipline & Counselling">Learner Discipline &amp; Counselling</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="urgency">Priority</label>
+                <select id="urgency" class="class-filter">
+                  <option value="Normal">Normal</option>
+                  <option value="Urgent">Urgent (Same-Day Attention)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="subject">Subject</label>
+                <input
+                  type="text"
+                  id="subject"
+                  class="search-input"
+                  placeholder="e.g. Grade 10A Learner Roster Update"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="message">Message</label>
+                <textarea
+                  id="message"
+                  rows="4"
+                  class="search-input"
+                  placeholder="Describe your request or issue..."
+                  required
+                ></textarea>
+              </div>
+
+              <div class="card-action-container">
+                <button type="submit" class="btn-primary">Submit Request</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Full-Width Bottom Card: Recent Submitted Requests -->
+          <div class="activity-card">
+            <h3>Recent Submitted Requests</h3>
+            <ul id="ticketList" class="activity-list"></ul>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const STORAGE_KEY = 'parentPlatformContactRequests';
+      const contactForm = document.getElementById('contactForm');
+      const contactSuccess = document.getElementById('contactSuccess');
+      const ticketList = document.getElementById('ticketList');
+
+      function loadTickets() {
+        const tickets = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (tickets.length === 0) {
+          ticketList.innerHTML =
+            '<li class="activity-item"><span class="activity-description">No support requests submitted yet.</span></li>';
+          return;
+        }
+
+        ticketList.innerHTML = tickets
+          .map(
+            (t) => `
+              <li class="activity-item">
+                <span class="activity-icon">✓</span>
+                <div class="activity-description">
+                  <strong>[${t.urgency}] ${t.subject}</strong> — ${t.department}<br />
+                  <span>${t.message}</span><br />
+                  <small class="stat-change">Sent by ${t.teacherName} on ${t.date}</small>
+                </div>
+              </li>
+            `
+          )
+          .join('');
+      }
+
+      contactForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const newTicket = {
+          teacherName: document.getElementById('teacherName').value.trim(),
+          department: document.getElementById('department').value,
+          urgency: document.getElementById('urgency').value,
+          subject: document.getElementById('subject').value.trim(),
+          message: document.getElementById('message').value.trim(),
+          date: new Date().toLocaleString()
+        };
+
+        const tickets = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        tickets.unshift(newTicket);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets));
+
+        contactForm.reset();
+        contactSuccess.style.display = 'block';
+        setTimeout(() => {
+          contactSuccess.style.display = 'none';
+        }, 4000);
+
+        loadTickets();
+      });
+
+      loadTickets();
+    </script>
+  </body>
+</html>

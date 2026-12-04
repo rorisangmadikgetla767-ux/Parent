@@ -4,10 +4,177 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>my-app</title>
+    <title>Teacher's Portal</title>
+    <link rel="stylesheet" href="src/index.css" />
   </head>
   <body>
+    <div class="app-container">
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <div class="sidebar-brand">
+            <img src="images/EduTech-logo.jpg.jpeg" alt="PARENT PLATFORM Logo" class="logo" width="120" height="auto" />
+            <div>
+              <h2>PARENT PLATFORM</h2>
+              <span>Teacher Management Portal</span>
+            </div>
+          </div>
+
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false">
+            ☰ Menu
+          </button>
+        </div>
+
+        <div class="sidebar-menu" id="sidebarMenu">
+          <nav class="sidebar-nav">
+            <ul>
+              <li><a href="index.html" class="active">Home</a></li>
+              <li><a href="learners.html">Learners</a></li>
+              <li><a href="marks.html">Marks</a></li>
+              <li><a href="attendance.html">Attendance</a></li>
+              <li><a href="assessment.html">Assessment</a></li>
+              <li><a href="message.html">Messages</a></li>
+              <li><a href="behaviour.html">Behaviour</a></li>
+              <li><a href="contact.html">ContactUS</a></li>
+            </ul>
+          </nav>
+          <div class="sidebar-footer">
+            <ul>
+              <li><a href="profile.html">Profile</a></li>
+              <li><a href="logout.html" class="logout-link">Logout</a></li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="header">
+          <h2>Teacher's Dashboard</h2>
+        </header>
+
+        <section class="dashboard-grid">
+          
+          <div class="card-welcome">
+            <h2 id="greetingText" data-teacher="welcome">Welcome, Teacher!</h2>
+            <p class="subtitle" data-teacher="department">Mathematics Teacher</p>
+            <small id="currentDate" style="color: #80eec0; display: block; margin-top: 0.35rem;"></small>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-title">Total Learners</span>
+            <span class="stat-value" id="totalLearnersStat">120</span>
+            <span class="stat-change">Learners assigned to you</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-title">Total Classes</span>
+            <span class="stat-value" id="totalClassesStat">4</span>
+            <span class="stat-change">Enrolled classes</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-title">Total Subjects</span>
+            <span class="stat-value">3</span>
+            <span class="stat-change">Subjects you are teaching</span>
+            <ul class="subject-list">
+              <li>Mathematics</li>
+              <li>Physical Science</li>
+              <li>Business Studies</li>
+            </ul>
+          </div>
+
+          <div class="activity-card">
+            <h3>Recent Activities</h3>
+            <ul class="activity-list" id="activityList">
+              <li class="activity-item">
+                <span class="activity-icon">✓</span>
+                <span class="activity-description">Marks uploaded</span>
+              </li>
+              <li class="activity-item">
+                <span class="activity-icon">✓</span>
+                <span class="activity-description">Attendance marked</span>
+              </li>
+              <li class="activity-item">
+                <span class="activity-icon">✓</span>
+                <span class="activity-description">Assessment created</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </main>
+    </div>
+
     <div id="root"></div>
+
+   
+    <script src="teacher.js"></script>
+
+    
+    <script>
+      function setGreetingAndDate() {
+        const now = new Date();
+        const hour = now.getHours();
+        const teacher = typeof getTeacherProfile === "function" ? getTeacherProfile() : null;
+        const name = teacher && teacher.fullName ? teacher.fullName : "Teacher";
+
+        let timeGreeting = "Welcome";
+        if (hour < 12) timeGreeting = "Good morning";
+        else if (hour < 18) timeGreeting = "Good afternoon";
+        else timeGreeting = "Good evening";
+
+        const greetingEl = document.getElementById("greetingText");
+        if (greetingEl) {
+          greetingEl.textContent = `${timeGreeting}, ${name}!`;
+        }
+
+        const dateEl = document.getElementById("currentDate");
+        if (dateEl) {
+          dateEl.textContent = now.toLocaleDateString("en-ZA", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+          });
+        }
+      }
+
+      function syncDashboardStats() {
+        const savedClasses = JSON.parse(localStorage.getItem("teacherClasses"));
+        if (savedClasses && Array.isArray(savedClasses)) {
+          const totalClasses = savedClasses.length;
+          const totalLearners = savedClasses.reduce((sum, cls) => sum + Number(cls.learners || 0), 0);
+
+          const classesEl = document.getElementById("totalClassesStat");
+          const learnersEl = document.getElementById("totalLearnersStat");
+          if (classesEl) classesEl.textContent = totalClasses;
+          if (learnersEl) learnersEl.textContent = totalLearners;
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        setGreetingAndDate();
+        syncDashboardStats();
+
+        const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+        const sidebarMenu = document.getElementById("sidebarMenu");
+
+        if (mobileMenuBtn && sidebarMenu) {
+          mobileMenuBtn.addEventListener("click", function () {
+            const isOpen = sidebarMenu.classList.toggle("open");
+            mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+            mobileMenuBtn.textContent = isOpen ? "✕ Close" : "☰ Menu";
+          });
+        }
+      });
+
+      // Also update immediately if profile is edited in another open tab
+      window.addEventListener("storage", function (e) {
+        if (e.key === "parentPlatformTeacherProfile") {
+          if (typeof applyTeacherInfo === "function") applyTeacherInfo();
+          setGreetingAndDate();
+        }
+      });
+    </script>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
