@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Teachers Portal - Profile</title>
+    <link rel="stylesheet" href="src/index.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <aside class="sidebar">
+        <div>
+          <img
+            src="images/EduTech-logo.jpg.jpeg"
+            alt="PARENT PLATFORM Logo"
+            class="logo"
+            width="120"
+            height="auto"
+          />
+          <h2>PARENT PLATFORM</h2>
+          <span>Teacher Management Portal</span>
+        </div>
+        <nav class="sidebar-nav">
+          <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="learners.html">Learners</a></li>
+            <li><a href="marks.html">Marks</a></li>
+            <li><a href="attendance.html">Attendance</a></li>
+            <li><a href="assessment.html">Assessment</a></li>
+            <li><a href="message.html">Messages</a></li>
+            <li><a href="behaviour.html">Behaviour</a></li>
+            <li><a href="contact.html">ContactUS</a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-footer">
+          <ul>
+            <li><a href="profile.html" class="active">Profile</a></li>
+            <li><a href="logout.html" class="logout-link">Logout</a></li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="header">
+          <h2>Teacher Profile</h2>
+        </header>
+
+        <section class="dashboard-grid">
+          <!-- Top Welcome / Identity Banner -->
+          <div class="card-welcome profile-banner">
+        
+            <div>
+              <h2 id="bannerName">Mr. Lesedi Senye</h2>
+              <p class="subtitle" id="bannerRole">
+                Senior Phase &amp; FET Educator • Staff ID: TCH-2026-041
+              </p>
+            </div>
+          </div>
+
+          <!-- Left Column: Account Summary & Assigned Classes -->
+          <div class="stat-card">
+            <span class="stat-title">Teaching Assignment &amp; Account Summary</span>
+
+            <ul class="subject-list">
+              <li>
+                <strong>Staff Number:</strong> TCH-2026-041
+              </li>
+              <li>
+                <strong>Department:</strong> <span id="summaryDept">Mathematics &amp; Physical Sciences</span>
+              </li>
+              <li>
+                <strong>Assigned Classes:</strong> Grade 10A, Grade 10B, Grade 11A, Grade 11B
+              </li>
+              <li>
+                <strong>Total Learners:</strong> 120 Enrolled
+              </li>
+              <li>
+                <strong>School Campus:</strong> Bloemfontein High School
+              </li>
+            </ul>
+          </div>
+
+          <!-- Right Column: Editable Personal & Contact Details -->
+          <div class="stat-card">
+            <span class="stat-title">Personal &amp; Contact Information</span>
+
+            <div id="profileSuccess" class="alert-success">
+              Your profile details have been updated.
+            </div>
+
+            <form id="profileForm" class="contact-form">
+              <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input
+                  type="text"
+                  id="fullName"
+                  class="search-input"
+                  value="Mr. Lesedi Senye"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="email">School Email Address</label>
+                <input
+                  type="email"
+                  id="email"
+                  class="search-input"
+                  value="l.senye@parentplatform.edu.za"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input
+                  type="tel"
+                  id="phone"
+                  class="search-input"
+                  value="+27 72 458 9102"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="department">Department / Subject Area</label>
+                <input
+                  type="text"
+                  id="department"
+                  class="search-input"
+                  value="Mathematics & Physical Sciences"
+                  required
+                />
+              </div>
+
+              <div class="card-action-container">
+                <button type="submit" class="btn-primary">Save Profile Changes</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="activity-card">
+            <h3>Security &amp; Password Update</h3>
+
+            <div id="passwordSuccess" class="alert-success">
+              Your portal password has been updated successfully.
+            </div>
+
+            <form id="passwordForm" class="password-grid">
+              <div class="form-group">
+                <label for="currentPassword">Current Password</label>
+                <input
+                  type="password"
+                  id="currentPassword"
+                  class="search-input"
+                  placeholder="Enter current password"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="newPassword">New Password</label>
+                <input
+                  type="password"
+                  id="newPassword"
+                  class="search-input"
+                  placeholder="Minimum 8 characters"
+                  minlength="8"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="confirmPassword">Confirm New Password</label>
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  class="search-input"
+                  placeholder="Re-enter new password"
+                  minlength="8"
+                  required
+                />
+              </div>
+
+              <div class="card-action-container">
+                <button type="submit" class="btn-primary">Update Password</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="teacher.js"></script>
+
+    <script>
+      const PROFILE_KEY = 'parentPlatformTeacherProfile';
+      const profileForm = document.getElementById('profileForm');
+      const profileSuccess = document.getElementById('profileSuccess');
+      const passwordForm = document.getElementById('passwordForm');
+      const passwordSuccess = document.getElementById('passwordSuccess');
+
+      function getInitials(name) {
+        const cleaned = name.replace(/^(Mr\.|Mrs\.|Ms\.|Dr\.|Prof\.)\s*/i, '').trim();
+        const parts = cleaned.split(/\s+/);
+        return parts
+          .slice(0, 2)
+          .map((p) => p[0]?.toUpperCase() || '')
+          .join('') || 'TP';
+      }
+
+      function loadProfile() {
+        const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+        if (!saved) return;
+
+        document.getElementById('fullName').value = saved.fullName;
+        document.getElementById('email').value = saved.email;
+        document.getElementById('phone').value = saved.phone;
+        document.getElementById('department').value = saved.department;
+
+        document.getElementById('bannerName').textContent = saved.fullName;
+        document.getElementById('summaryDept').textContent = saved.department;
+       
+      }
+
+      profileForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const updated = {
+          fullName: document.getElementById('fullName').value.trim(),
+          email: document.getElementById('email').value.trim(),
+          phone: document.getElementById('phone').value.trim(),
+          department: document.getElementById('department').value.trim()
+        };
+
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(updated));
+        loadProfile();
+
+        profileSuccess.style.display = 'block';
+        setTimeout(() => {
+          profileSuccess.style.display = 'none';
+        }, 4000);
+      });
+
+      passwordForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const newPwd = document.getElementById('newPassword').value;
+        const confirmPwd = document.getElementById('confirmPassword').value;
+
+        if (newPwd !== confirmPwd) {
+          alert('New password and confirmation do not match.');
+          return;
+        }
+
+        passwordForm.reset();
+        passwordSuccess.style.display = 'block';
+        setTimeout(() => {
+          passwordSuccess.style.display = 'none';
+        }, 4000);
+      });
+
+      loadProfile();
+    </script>
+  </body>
+</html>
