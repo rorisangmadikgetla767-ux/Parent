@@ -5,6 +5,8 @@ function StudentDashboard() {
     const marksData = [
                 {subject: 'Math', test: 'Test 1', mark: 38, date: '2026-08-09'},
                 {subject: 'Business Studies', test: 'Test 1', mark: 27, date: '2026-08-09'},
+                {subject: 'Physical Science', test: 'Test 1', mark: 47, date: '2026-08-09'},
+                
             ]
     const BehaviourData = [
         {date: '2026-09-09', description: "Late to class", demerits: 20},
@@ -13,7 +15,7 @@ function StudentDashboard() {
     ]
     const totalDemerits = BehaviourData.reduce((sum, entry) => sum + entry.demerits, 0)
 
-    const studentName = 'Rorisang Katleho Madikgetla'
+    const studentName = 'Sarah Thabo Lerato'
 
     const averageMark = marksData.reduce((sum, entry) => sum + entry.mark, 0) / marksData.length
     return (

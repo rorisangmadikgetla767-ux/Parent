@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Teacher's Portal - Marks Management</title>
+    <link rel="stylesheet" href="/src/index.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <aside class="sidebar">
+        <div>
+            <img src="images/EduTech-logo.jpg.jpeg" alt="PARENT PLATFORM Logo" class="logo" width="120" height="auto" />
+          <h2>PARENT PLATFORM</h2>
+          <span>Teacher Management Portal</span>
+        </div>
+        <nav class="sidebar-nav">
+          <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="learners.html">Learners</a></li>
+            <li><a href="marks.html">Marks</a></li>
+            <li><a href="attendance.html">Attendance</a></li>
+            <li><a href="assessment.html">Assessment</a></li>
+            <li><a href="message.html">Messages</a></li>
+            <li><a href="behaviour.html">Behaviour</a></li>
+            <li><a href="contact.html">ContactUS</a></li>
+
+          </ul>
+        </nav>
+        <div class="sidebar-footer">
+          <ul>
+            <li><a href="profile.html">Profile</a></li>
+            <li><a href="logout.html" class="logout-link">Logout</a></li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="header">
+          <h2>Marks Management</h2>
+        </header>
+
+        <section class="learners-list">
+         
+          <div class="list-controls">
+            <select class="class-filter">
+              <option value="10a">Grade 10A</option>
+              <option value="10b">Grade 10B</option>
+              <option value="11a">Grade 11A</option>
+              <option value="11b">Grade 11B</option>
+            </select>
+
+            <label>
+              Pass Threshold (%):
+              <input
+                type="number"
+                id="passThreshold"
+                value="30"
+                min="1"
+                max="100"
+                class="search-input"
+                style="width: 80px;"
+              />
+            </label>
+
+            <div>
+              <button class="btn-primary">+ Add Marks</button>
+              <button class="btn-primary">Publish Marks</button>
+            </div>
+          </div>
+
+          <!-- Main Marks Table -->
+          <div class="table-container">
+            <table class="learners-table" id="marksTable">
+              <thead>
+                <tr>
+                  <th>Learner</th>
+                  <th>Test 1</th>
+                  <th>Exam</th>
+                  <th>Average</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Lesedi</td>
+                  <td class="test-mark">75</td>
+                  <td class="exam-mark">80</td>
+                  <td class="avg-mark"></td>
+                  <td class="status-cell"></td>
+                  <td>
+                    <button class="btn-small">Edit</button>
+                    <button class="btn-small">Delete</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Kutlwano</td>
+                  <td class="test-mark">89</td>
+                  <td class="exam-mark">92</td>
+                  <td class="avg-mark"></td>
+                  <td class="status-cell"></td>
+                  <td>
+                    <button class="btn-small">Edit</button>
+                    <button class="btn-small">Delete</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Rorisang</td>
+                  <td class="test-mark">42</td>
+                  <td class="exam-mark">46</td>
+                  <td class="avg-mark"></td>
+                  <td class="status-cell"></td>
+                  <td>
+                    <button class="btn-small">Edit</button>
+                    <button class="btn-small">Delete</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Thabo</td>
+                  <td class="test-mark">38</td>
+                  <td class="exam-mark">45</td>
+                  <td class="avg-mark"></td>
+                  <td class="status-cell"></td>
+                  <td>
+                    <button class="btn-small">Edit</button>
+                    <button class="btn-small">Delete</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+  
+          <div class="extra-classes-panel">
+            <div class="panel-header">
+              <h3>Learners Flagged for Extra Classes (<span id="flaggedCount">0</span>)</h3>
+            
+            </div>
+
+            <div class="table-container">
+              <table class="learners-table" id="extraClassesTable">
+                <thead>
+                  <tr>
+                    <th>Learner</th>
+                    <th>Test 1</th>
+                    <th>Exam</th>
+                    <th>Average</th>
+                    <th>Recommended Action</th>
+                  </tr>
+                </thead>
+                <tbody id="extraClassesBody">
+                  <!-- Automatically populated by JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      function detectLowMarks() {
+        const threshold = Number(document.getElementById("passThreshold").value) || 50;
+        const rows = document.querySelectorAll("#marksTable tbody tr");
+        const extraBody = document.getElementById("extraClassesBody");
+        const flaggedCount = document.getElementById("flaggedCount");
+
+        extraBody.innerHTML = "";
+        let lowPerformers = [];
+
+        rows.forEach((row) => {
+          const name = row.cells[0].textContent.trim();
+          const testMark = Number(row.querySelector(".test-mark").textContent);
+          const examMark = Number(row.querySelector(".exam-mark").textContent);
+          const avg = Math.round((testMark + examMark) / 2);
+
+          row.querySelector(".avg-mark").textContent = avg + "%";
+          const statusCell = row.querySelector(".status-cell");
+
+          if (avg < threshold) {
+            row.classList.add("row-warning");
+            statusCell.innerHTML = `<span class="badge-danger">Needs Extra Classes</span>`;
+            lowPerformers.push({ name, testMark, examMark, avg });
+          } else {
+            row.classList.remove("row-warning");
+            statusCell.innerHTML = `<span class="badge-success">On Track</span>`;
+          }
+        });
+
+        // Sort lowest average to the top so the teacher sees who needs help most urgently
+        lowPerformers.sort((a, b) => a.avg - b.avg);
+        flaggedCount.textContent = lowPerformers.length;
+
+        if (lowPerformers.length === 0) {
+          extraBody.innerHTML = `<tr><td colspan="5">All learners are meeting the passrate requirements.</td></tr>`;
+          return;
+        }
+
+        lowPerformers.forEach((learner) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${learner.name}</strong></td>
+            <td>${learner.testMark}%</td>
+            <td>${learner.examMark}%</td>
+            <td><span class="badge-danger">${learner.avg}%</span></td>
+            <td>
+              <a href="message.html?learner=${encodeURIComponent(learner.name)}" class="btn-small">
+                Notify Parent
+              </a>
+            </td>
+          `;
+          extraBody.appendChild(tr);
+        });
+      }
+
+      // Run on page load and whenever the teacher changes the threshold
+      document.getElementById("passThreshold").addEventListener("input", detectLowMarks);
+      detectLowMarks();
+    </script>
+  </body>
+</html>

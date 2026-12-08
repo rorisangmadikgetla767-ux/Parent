@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Teacher's Portal - Behaviour</title>
+    
+    <link rel="stylesheet" href="/src/index.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <aside class="sidebar">
+        <div>
+          <img src="images/EduTech-logo.jpg.jpeg" alt="PARENT PLATFORM Logo" class="logo" width="120" height="auto" />
+          <h2>PARENT PLATFORM</h2>
+          <span>Teacher Management Portal</span>
+        </div>
+        <nav class="sidebar-nav">
+          <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="learners.html">Learners</a></li>
+            <li><a href="marks.html">Marks</a></li>
+            <li><a href="attendance.html">Attendance</a></li>
+            <li><a href="assessment.html">Assessment</a></li>
+            <li><a href="message.html">Messages</a></li>
+            <li><a href="behaviour.html">Behaviour</a></li>
+            <li><a href="contact.html">ContactUS</a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-footer">
+          <ul>
+            <li><a href="profile.html">Profile</a></li>
+            <li><a href="logout.html" class="logout-link">Logout</a></li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="header">
+          <h1>Behaviour & Conduct</h1>
+          <p>Log positive merits, track classroom conduct, and share updates with parents.</p>
+        </header>
+
+        
+        <section class="summary-cards" style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+          <div class="card">
+            <h4>Positive Merits</h4>
+            <p id="meritCount">0</p>
+          </div>
+          <div class="card">
+            <h4>Conduct Incidents</h4>
+            <p id="incidentCount">0</p>
+          </div>
+          <div class="card">
+            <h4>Parent Follow-Ups Needed</h4>
+            <p id="followUpCount">0</p>
+          </div>
+        </section>
+
+        
+        <section class="attendance-section" style="margin-bottom: 1.5rem;">
+          <h2>Log Behaviour Record</h2>
+          <form id="behaviourForm" class="list-controls" style="flex-wrap: wrap; gap: 0.75rem;">
+            <select id="learnerSelect" class="class-filter" required>
+              <option value="">Select Learner...</option>
+              <option value="John">Lesedi (Grade 10A)</option>
+              <option value="Sarah">kutlwano (Grade 10A)</option>
+              <option value="Thabo">Rorisang (Grade 11A)</option>
+              <option value="Lerato">Lerato (Grade 11B)</option>
+            </select>
+
+            <select id="recordType" class="class-filter" required>
+              <option value="Merit">Positive Merit (+)</option>
+              <option value="Incident">Conduct Incident (-)</option>
+            </select>
+
+            <select id="categorySelect" class="class-filter" required>
+              <option value="Class Participation">Class Participation</option>
+              <option value="Peer Leadership">Peer Leadership</option>
+              <option value="Homework Incomplete">Homework Incomplete</option>
+              <option value="Classroom Disruption">Classroom Disruption</option>
+              <option value="Late Arrival">Late Arrival</option>
+            </select>
+
+            <input
+              type="text"
+              id="behaviourNote"
+              placeholder="Write note for parent..."
+              class="search-input"
+              style="min-width: 240px;"
+              required
+            />
+
+            <label style="display: flex; align-items: center; gap: 0.4rem;">
+              <input type="checkbox" id="notifyParent" checked />
+              Notify Parent
+            </label>
+
+            <button type="submit" class="btn-primary">+ Save Record</button>
+          </form>
+        </section>
+
+        
+        <div class="table-container">
+          <div class="list-controls">
+            <h3>Recent Behaviour Logs</h3>
+            <select id="typeFilter" class="class-filter">
+              <option value="all">All Records</option>
+              <option value="Merit">Merits Only</option>
+              <option value="Incident">Incidents Only</option>
+            </select>
+          </div>
+
+          <table class="learners-table" id="behaviourTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Learner</th>
+                <th>Type</th>
+                <th>Category</th>
+                <th>Teacher Note</th>
+                <th>Parent Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="behaviourBody">
+              
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const records = [
+        {
+          date: "2026-11-24",
+          learner: "Lesedi",
+          type: "Merit",
+          category: "Peer Leadership",
+          note: "Helped classmates catch up on algebra revision.",
+          notified: true
+        },
+        {
+          date: "2026-11-23",
+          learner: "Kutlwano",
+          type: "Incident",
+          category: "Homework Incomplete",
+          note: "Missed third consecutive Physical Sciences assignment.",
+          notified: true
+        }
+      ];
+
+      function renderBehaviourLogs() {
+        const filter = document.getElementById("typeFilter").value;
+        const tbody = document.getElementById("behaviourBody");
+        tbody.innerHTML = "";
+
+        const merits = records.filter((r) => r.type === "Merit").length;
+        const incidents = records.filter((r) => r.type === "Incident").length;
+        document.getElementById("meritCount").textContent = merits;
+        document.getElementById("incidentCount").textContent = incidents;
+        document.getElementById("followUpCount").textContent = incidents;
+
+        const filtered = records.filter((r) => filter === "all" || r.type === filter);
+
+        filtered.forEach((rec) => {
+          const badgeClass = rec.type === "Merit" ? "badge-success" : "badge-danger";
+          const parentStatus = rec.notified ? "Sent to Parent" : "Draft (Internal)";
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${rec.date}</td>
+            <td><strong>${rec.learner}</strong></td>
+            <td><span class="${badgeClass}">${rec.type}</span></td>
+            <td>${rec.category}</td>
+            <td>${rec.note}</td>
+            <td>${parentStatus}</td>
+            <td>
+              <a href="message.html?learner=${encodeURIComponent(rec.learner)}&topic=${encodeURIComponent(rec.category)}" class="btn-small">
+                Message Parent
+              </a>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById("behaviourForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const today = new Date().toISOString().split("T")[0];
+
+        records.unshift({
+          date: today,
+          learner: document.getElementById("learnerSelect").value,
+          type: document.getElementById("recordType").value,
+          category: document.getElementById("categorySelect").value,
+          note: document.getElementById("behaviourNote").value.trim(),
+          notified: document.getElementById("notifyParent").checked
+        });
+
+        this.reset();
+        renderBehaviourLogs();
+      });
+
+      document.getElementById("typeFilter").addEventListener("change", renderBehaviourLogs);
+      renderBehaviourLogs();
+    </script>
+  </body>
+</html>

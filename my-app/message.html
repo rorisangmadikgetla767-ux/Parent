@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Teacher's Portal - Messages</title>
+    <link rel="stylesheet" href="/src/index.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <aside class="sidebar">
+        <div>
+          <h2>PARENT PLATFORM</h2>
+          <span>Teacher Management Portal</span>
+        </div>
+        <nav class="sidebar-nav">
+          <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="learners.html">Learners</a></li>
+            <li><a href="marks.html">Marks</a></li>
+            <li><a href="attendance.html">Attendance</a></li>
+            <li><a href="assessment.html">Assessment</a></li>
+            <li><a href="message.html" class="active">Messages</a></li>
+            <li><a href="behaviour.html">Behaviour</a></li>
+            <li><a href="contact.html">ContactUS</a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-footer">
+          <ul>
+            <li><a href="profile.html">Profile</a></li>
+            <li><a href="logout.html" class="logout-link">Logout</a></li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="header">
+          <h2>Parent Messages</h2>
+        </header>
+
+        <section class="learners-list">
+          <form class="list-controls" style="flex-direction: column; align-items: stretch;" onsubmit="sendMessage(event)">
+            <label><strong>To (Parent / Guardian of):</strong></label>
+            <input type="text" id="recipientInput" placeholder="Enter learner or parent name..." class="search-input" required />
+
+            <label><strong>Subject:</strong></label>
+            <input type="text" id="subjectInput" placeholder="Message subject..." class="search-input" required />
+
+            <label><strong>Message:</strong></label>
+            <textarea id="messageInput" rows="5" placeholder="Write your message to the parent..." class="search-input" required></textarea>
+
+            <button type="submit" class="btn-primary" style="align-self: flex-start;">Send Message</button>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <script>
+     
+      const params = new URLSearchParams(window.location.search);
+      const learner = params.get("learner");
+      const avg = params.get("avg");
+
+      if (learner) {
+        document.getElementById("recipientInput").value = `Parent / Guardian of ${learner}`;
+        document.getElementById("subjectInput").value = `Academic Support & Extra Classes for ${learner}`;
+        document.getElementById("messageInput").value =
+          `Dear Parent/Guardian,\n\n` +
+          `Please note that ${learner}'s current average is ${avg}%, which is below the pass threshold. ` +
+          `We recommend scheduling extra classes to help them improve before the next assessment.\n\n` +
+          `Kind regards,\nClass Teacher`;
+      }
+
+      function sendMessage(e) {
+        e.preventDefault();
+        const recipient = document.getElementById("recipientInput").value;
+        alert(`Message sent to ${recipient}!`);
+        e.target.reset();
+      }
+    </script>
+  </body>
+</html>
