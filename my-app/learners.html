@@ -117,7 +117,45 @@
       </tbody>
     </table>
   </div>
+  
 </section>
         </main>
+        <script>
+          const API_URL = "http://localhost:8000/learners";
+          let allLearners = [];
+
+          function renderTable(learners){
+            const body = document.getElementById("learner-body");
+            body.innerHTML = "";
+
+            learners.forEach((learner) => {
+              const row = document.createElement("tr");
+              const cells = [
+                // Below code: reads the field my API endpoint returns
+                "Student-" + learner.student_number,
+                learner.first_name + " " + learner.last_name,
+                "Grade " + learner.grade,
+                "-",
+                "-",
+                "-",
+              ];
+
+              cells.forEach((text) => {
+                const td = document.createElement("td");
+                td.textContent = text;
+                row.appendChild(td);
+
+              });
+              const actionTd = document.createElement("td");
+              const btn = document.createElement("button");
+              btn.className = "btn-small";
+              btn.textContent = "Message";
+              actionTd.appendChild(btn);
+              row.appendChild(actionTd);
+
+              body.appendChild(row)
+            });
+          }
+        </script>
 </body>
 </html>
