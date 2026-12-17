@@ -5,7 +5,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Teachers Portal - Learners</title>
-    <link rel="stylesheet" href="/src/index.css" />
+    <link rel="stylesheet" href="src/index.css" />
 </head>
 <body>
     <div class="app-container">
@@ -40,20 +40,16 @@
                 <h2>Learners</h2>
             </header>
 
-           <section class="learners-list">
+<section class="learners-list">
   
   <div class="list-controls">
-    <input type="text" placeholder="Search learner by name or ID..." class="search-input" />
+    <input type="text" id="search-input" placeholder="Search learner by name or ID..." class="search-input" />
     
-    <select class="class-filter">
+    <select class="class-filter" id="class-filter">
       <option value="all">All Classes</option>
-      <option value="10a">Grade 10A (34)</option>
-      <option value="10b">Grade 10B (30)</option>
-      <option value="11a">Grade 11A (28)</option>
-      <option value="11b">Grade 11B (28)</option>
     </select>
 
-    <button class="btn-primary">+ Add Learner</button>
+    <button class="btn-primary" id="add-btn"> Add Learner</button>
   </div>
 
   <!-- Learners Table -->
@@ -70,53 +66,27 @@
           <th>Actions</th>
         </tr>
       </thead>
-      <tbody>
-        <tr>
-          <td>Student-1001</td>
-          <td>Lesedi</td>
-          <td>Grade 10A</td>
-          <td>96%</td>
-          <td>82%</td>
-          <td>082 555 0192</td>
-          <td>
-            <button class="btn-small">Message</button>
-          </td>
-        </tr>
-        <tr>
-          <td>Student-1002</td>
-          <td>kutlwano</td>
-          <td>Grade 10B</td>
-          <td>88%</td>
-          <td>64%</td>
-          <td>071 555 0148</td>
-          <td>
-            <button class="btn-small">Message</button>
-          </td>
-        </tr>
-        <tr>
-          <td>Student-1003</td>
-          <td>Rorisang</td>
-          <td>Grade 11A</td>
-          <td>92%</td>
-          <td>75%</td>
-          <td>083 555 0123</td>
-          <td>
-            <button class="btn-small">Message</button>
-          </td>
-        </tr>
-        <tr>
-          <td>Student-1004</td>
-          <td>Thabo</td>
-          <td>Grade 11B</td>
-          <td>85%</td>
-          <td>70%</td>
-          <td>072 555 0456</td>
-          <td>
-            <button class="btn-small">Message</button>
-          </td>
-      </tbody>
+      <tbody id="learner-body"></tbody>
     </table>
+
   </div>
+
+  <p id="status">Loading learners</p>
+
+  <dialog id="add-dialog">
+    <h3>Kenya Moithuthi</h3>
+    <form id="add-form">
+      <input name="first_name" placeholder="First Name" required>
+      <input name="last_name" placeholder="Last Name" required>
+      <input name="student_number" type="number" placeholder="Student Number" required>
+      <input name="grade" type="number" placeholder="What grade is the learner ?" required>
+      <input name="parent_id" type="number" placeholder="Parent ID" required>
+      <input name="teacher_id" type="number" placeholder="Teacher ID">
+      <button type="submit" class="btn-primary">Save</button>
+      <button type="button" id="cancel-add" class="btn-small">Cancel</button>
+    </form>
+
+  </dialog>
   
 </section>
         </main>
@@ -156,6 +126,96 @@
               body.appendChild(row)
             });
           }
+
+          function fillClassFilter(learners){
+            const select = document.getElementById("class-filter");
+            const counts = {};
+            learners.forEach((learner) => {
+              counts[learner.grade] = (counts[learner.grade] || 0) + 1;
+            });
+
+            Object.keys(counts)
+              .sort((a, b) => a - b)
+              .forEach((grade) => {
+                const option = document.createElement("option");
+                option.value = grade;
+                option.textContent = `Grade ${grade} (${counts[grade]})`;
+                select.appendChild(option)
+              });
+          }
+
+          function applyFilters() {
+            const text = document.getElementById("search-input").value.trim().toLowerCase();
+            const grade = document.getElementById("class-filter").value;
+
+            const filtered = allLearners.filter((learner) => {
+              const fullName = (learner.first_name + " " + learner.last_name).toLowerCase();
+              const number = String(learner.student_number);
+              const matchesText = fullName.includes(text) || number.includes(text);
+              const matchesGrade = grade === "all" || String(learner.grade) === grade;
+              return matchesText && matchesGrade;
+
+            });
+
+            renderTable(filtered);
+            document.getElementById("status").textContent = 
+              filtered.length === 0 ? "No learners found." : "";
+
+          }
+
+          async function loadLearners() {
+            const status = document.getElementById("status");
+            try {
+              const res = await fetch(API_URL);
+              if (!res.ok) throw new Error("There's a problem with the server" + res.status);
+              allLearners = await res.json();
+
+              fillClassFilter(allLearners);
+              applyFilters();
+
+            } catch (err) {
+              status.textContent = "The system could not load learners: " + err.message;
+            }
+            
+          }
+          document.getElementById("search-input").addEventListener("input", applyFilters);
+          document.getElementById("class-filter").addEventListener("change", applyFilters);
+
+          const dialog = document.getElementById("add-dialog");
+          const addForm = document.getElementById("add-form");
+
+          document.getElementById("add-btn").addEventListener("click", () => {
+              dialog.showModal();
+
+          });
+
+          addForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const data = Object.fromEntries(new FormData(addForm));
+            ["student_number", "grade", "parent_id", "teacher_id"].forEach((key) => {
+              data[key] = Number(data[key]);
+
+            });
+
+            try {
+              const res = await fetch (API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+              });
+              if (!res.ok) throw new Error("There's a server error " + res.status);
+              addForm.reset();
+              dialog.close();
+              await loadLearners();
+
+            } catch (err) {
+              document.getElementById("status").textContent = 
+               "Could not add learner: " + err.message;
+            }
+          });
+          loadLearners();
         </script>
+    
 </body>
 </html>
