@@ -195,73 +195,109 @@
     <script src="teacher.js"></script>
 
     <script>
-      const PROFILE_KEY = 'parentPlatformTeacherProfile';
+      const API = "http://127.0.0.1:8000";
+      const token = localStorage.getItem('token');
+
       const profileForm = document.getElementById('profileForm');
       const profileSuccess = document.getElementById('profileSuccess');
       const passwordForm = document.getElementById('passwordForm');
       const passwordSuccess = document.getElementById('passwordSuccess');
 
-      function getInitials(name) {
-        const cleaned = name.replace(/^(Mr\.|Mrs\.|Ms\.|Dr\.|Prof\.)\s*/i, '').trim();
-        const parts = cleaned.split(/\s+/);
-        return parts
-          .slice(0, 2)
-          .map((p) => p[0]?.toUpperCase() || '')
-          .join('') || 'TP';
+      function authHeaders() {
+        return {
+          'Content-Type': 'application/json',
+         Authorization: `Bearer ${token}`,
+        };
       }
 
-      function loadProfile() {
-        const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
-        if (!saved) return;
-
-        document.getElementById('fullName').value = saved.fullName;
-        document.getElementById('email').value = saved.email;
-        document.getElementById('phone').value = saved.phone;
-        document.getElementById('department').value = saved.department;
-
-        document.getElementById('bannerName').textContent = saved.fullName;
-        document.getElementById('summaryDept').textContent = saved.department;
-       
+      function showSuccess(el) {
+        el.style.display = 'block';
+        setTimeout(() => (el.style.display = 'none'), 4000);
       }
 
-      profileForm.addEventListener('submit', function (e) {
+      function fillProfile(p) {
+        document.getElementById('fullName').value = p.full_name;
+        document.getElementById('email').value = p.email;
+        document.getElementById('phone').value = p.phone || "";
+        document.getElementById('department').value = p.department || '';
+        document.getElementById('bannerName').textContent = p.full_name;
+        document.getElementById('summaryDept').textContent = p.department || '';
+      }
+
+      async function loadProfile() {
+        if (!token) {
+          alert("Not logged in: no taken found.")
+          return;
+        }
+        const res = await fetch(`${API}/teachers/myself`, {headers: authHeaders()});
+        console.log("GET /teachers/myself status:", res.status);
+        if (res.status === 401) {
+          alert("Session expired or invlid token");
+          return;
+        }
+
+        if (!res.ok) {
+          alert("Could not load your profile. Status: " + res.status);
+          return;
+        }
+        fillProfile(await res.json());
+
+
+      }
+
+      profileForm.addEventListener('submit', async function (e) {
         e.preventDefault();
 
-        const updated = {
-          fullName: document.getElementById('fullName').value.trim(),
-          email: document.getElementById('email').value.trim(),
-          phone: document.getElementById('phone').value.trim(),
-          department: document.getElementById('department').value.trim()
-        };
+        const res = await fetch(`${API}/teachers/myself`, {
+          method: 'PUT',
+          headers: authHeaders(),
+          body: JSON.stringify({
+            full_name: document.getElementById('fullName').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            phone: document.getElementById('phone').value.trim(),
+            department: document.getElementById('department').value.trim(),
+          }),
+        });
 
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(updated));
-        loadProfile();
-
-        profileSuccess.style.display = 'block';
-        setTimeout(() => {
-          profileSuccess.style.display = 'none';
-        }, 4000);
+        if (!res.ok) {
+          const err = await res.json();
+          alert(err.detail || 'Update failed.');
+          return;
+        }
+        fillProfile(await res.json());
+        showSuccess(profileSuccess);
       });
 
-      passwordForm.addEventListener('submit', function (e) {
+      passwordForm.addEventListener('submit', async function (e) {
         e.preventDefault();
 
         const newPwd = document.getElementById('newPassword').value;
         const confirmPwd = document.getElementById('confirmPassword').value;
-
         if (newPwd !== confirmPwd) {
           alert('New password and confirmation do not match.');
           return;
         }
 
+        const res = await fetch(`${API}/teachers/myself/password`, {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({
+            current_password: document.getElementById('currentPassword').value,
+            new_password: newPwd,
+          }),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          alert(typeof err.detail === 'string' ? err.detail : 'Password update failed.');
+        }
         passwordForm.reset();
-        passwordSuccess.style.display = 'block';
-        setTimeout(() => {
-          passwordSuccess.style.display = 'none';
-        }, 4000);
-      });
+        showSuccess(passwordSuccess);
+        
 
+
+      });
       loadProfile();
+
     </script>
   </body>
 </html>

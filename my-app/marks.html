@@ -5,7 +5,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Teacher's Portal - Marks Management</title>
-    <link rel="stylesheet" href="/src/index.css" />
+    <link rel="stylesheet" href="src/index.css" />
   </head>
   <body>
     <div class="app-container">
@@ -45,10 +45,10 @@
          
           <div class="list-controls">
             <select class="class-filter">
-              <option value="10a">Grade 10A</option>
-              <option value="10b">Grade 10B</option>
-              <option value="11a">Grade 11A</option>
-              <option value="11b">Grade 11B</option>
+              <option></option>
+              <option></option>
+              <option></option>
+              <option></option>
             </select>
 
             <label>
@@ -76,58 +76,24 @@
               <thead>
                 <tr>
                   <th>Learner</th>
-                  <th>Test 1</th>
-                  <th>Exam</th>
-                  <th>Average</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>Student ID</th>
+                  <th>Subject</th>
+                  <th>Test Name</th>
+                  <th>Score</th>
+                  <th>total</th>
+                  <th>date</th>
+                  
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>Lesedi</td>
-                  <td class="test-mark">75</td>
-                  <td class="exam-mark">80</td>
-                  <td class="avg-mark"></td>
-                  <td class="status-cell"></td>
+                  
                   <td>
                     <button class="btn-small">Edit</button>
                     <button class="btn-small">Delete</button>
                   </td>
                 </tr>
-                <tr>
-                  <td>Kutlwano</td>
-                  <td class="test-mark">89</td>
-                  <td class="exam-mark">92</td>
-                  <td class="avg-mark"></td>
-                  <td class="status-cell"></td>
-                  <td>
-                    <button class="btn-small">Edit</button>
-                    <button class="btn-small">Delete</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td>Rorisang</td>
-                  <td class="test-mark">42</td>
-                  <td class="exam-mark">46</td>
-                  <td class="avg-mark"></td>
-                  <td class="status-cell"></td>
-                  <td>
-                    <button class="btn-small">Edit</button>
-                    <button class="btn-small">Delete</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td>Thabo</td>
-                  <td class="test-mark">38</td>
-                  <td class="exam-mark">45</td>
-                  <td class="avg-mark"></td>
-                  <td class="status-cell"></td>
-                  <td>
-                    <button class="btn-small">Edit</button>
-                    <button class="btn-small">Delete</button>
-                  </td>
-                </tr>
+                
               </tbody>
             </table>
           </div>
@@ -160,63 +126,137 @@
     </div>
 
     <script>
-      function detectLowMarks() {
-        const threshold = Number(document.getElementById("passThreshold").value) || 50;
-        const rows = document.querySelectorAll("#marksTable tbody tr");
-        const extraBody = document.getElementById("extraClassesBody");
-        const flaggedCount = document.getElementById("flaggedCount");
+      const API_URL = "http://localhost:8000/marks"
+      let allMarks = [];
 
-        extraBody.innerHTML = "";
-        let lowPerformers = [];
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML; 
+      }
 
-        rows.forEach((row) => {
-          const name = row.cells[0].textContent.trim();
-          const testMark = Number(row.querySelector(".test-mark").textContent);
-          const examMark = Number(row.querySelector(".exam-mark").textContent);
-          const avg = Math.round((testMark + examMark) / 2);
+      function percentOf(mark) {
+        return mark.total > 0 ? (mark.score / mark.total) * 100 : 0;
 
-          row.querySelector(".avg-mark").textContent = avg + "%";
-          const statusCell = row.querySelector(".status-cell");
+      }
 
-          if (avg < threshold) {
-            row.classList.add("row-warning");
-            statusCell.innerHTML = `<span class="badge-danger">Needs Extra Classes</span>`;
-            lowPerformers.push({ name, testMark, examMark, avg });
-          } else {
-            row.classList.remove("row-warning");
-            statusCell.innerHTML = `<span class="badge-success">On Track</span>`;
-          }
-        });
+      function getThreshold(){
+        return Number(document.getElementById("passThreshold").value) || 50;
 
-        // Sort lowest average to the top so the teacher sees who needs help most urgently
-        lowPerformers.sort((a, b) => a.avg - b.avg);
-        flaggedCount.textContent = lowPerformers.length;
+      }
 
-        if (lowPerformers.length === 0) {
-          extraBody.innerHTML = `<tr><td colspan="5">All learners are meeting the passrate requirements.</td></tr>`;
-          return;
-        }
+      function renderMarksTable(marks, threshold) {
+        const body = document.querySelector("#marksTable tbody");
+        body.innerHTML = "";
 
-        lowPerformers.forEach((learner) => {
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td><strong>${learner.name}</strong></td>
-            <td>${learner.testMark}%</td>
-            <td>${learner.examMark}%</td>
-            <td><span class="badge-danger">${learner.avg}%</span></td>
-            <td>
-              <a href="message.html?learner=${encodeURIComponent(learner.name)}" class="btn-small">
-                Notify Parent
-              </a>
-            </td>
-          `;
-          extraBody.appendChild(tr);
+        marks.forEach((mark) => {
+          const row = document.createElement("tr");
+
+          const cells = [
+            mark.first_name + " " + mark.last_name,
+            "Student-" + mark.student_number,
+            mark.subject,
+            mark.test_name,
+            mark.score,
+            mark.total,
+            mark.date,
+          ];
+
+          cells.forEach((text) => {
+            const td = document.createElement("td");
+            td.textContent = text;
+            row.appendChild(td);
+
+          });
+          row.classList.toggle("row-warning", percentOf(mark) < threshold);
+          body.appendChild(row);
+
         });
       }
 
-      // Run on page load and whenever the teacher changes the threshold
-      document.getElementById("passThreshold").addEventListener("input", detectLowMarks);
-      detectLowMarks();
+      function renderExtraClasses(marks, threshold) {
+        const extraBody = document.getElementById("extraClassesBody");
+        const flaggedCount = document.getElementById("flaggedCount");
+        extraBody.innerHTML = "";
+
+        const byLearner = {};
+        marks.forEach((mark) => {
+          if (!byLearner[mark.student_id]) {
+            byLearner[mark.student_id] = {
+              name: mark.first_name + " " + mark.last_name,
+              percents: [],
+
+            };
+          }
+          byLearner[mark.student_id].percents.push(percentOf(mark));
+        });
+
+        const lowPerformers = Object.values(byLearner)
+          .map((learner) => ({
+          name: learner.name,
+          tests: learner.percents.length,
+          avg: Math.round(
+            learner.percents.reduce((sum, p) => sum + p, 0) / learner.percents.length
+
+
+
+          ),
+
+
+        }))
+        .filter((learner) => learner.avg < threshold)
+        .sort((a,b) => a.avg - b.avg);
+      flaggedCount.textContent = lowPerformers.length;
+      if (lowPerformers.length === 0) {
+        extraBody.innerHTML =
+          `<tr><td colspan="4">Barutwana botlhe ba fitlhelela ditlhokego tsa selekanyo sa go falola</td></tr>`;
+        return;
+              
+      }
+
+      lowPerformers.forEach((learner) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(learner.name)}</strong></td>
+          <td>${learner.tests}</td>
+          <td><span class="badge-danger">${learner.avg}%</span></td>
+          <td>
+            <a href="message.html?learner=${encodeURIComponent(learner.name)}" class="btn-small">
+              Notify Parent
+            </a>
+          </td>
+        
+          
+        `;
+        extraBody.appendChild(tr);
+
+      });
+      
+      }
+
+      function refreshView() {
+        const threshold = getThreshold();
+        renderMarksTable(allMarks, threshold);
+        renderExtraClasses(allMarks, threshold);
+      }
+
+      async function loadMarks() {
+        try {
+          const token = localStorage.getItem("token")
+          console.log("Token being sent:", token);
+          const res = await fetch(API_URL, {
+            headers: {Authorization: "Bearer " + token},
+          });
+          if (!res.ok) throw new Error("Server error " + res.status);
+          allMarks = await res.json();
+          refreshView();
+
+        } catch (err) {
+          console.error("Could not load marks: " + err);
+        }
+      }
+      document.getElementById("passThreshold").addEventListener("input", refreshView);
+      loadMarks();
     </script>
   </body>
 </html>
